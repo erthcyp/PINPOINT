@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PinPoint — campus service request routing for TU Rangsit and SIIT Bangkadi. DES424 Cloud-based Application Development kick-off document.">
+<title>PinPoint Kick-Off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Roboto+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --ground: #EAEBE7;
+    --surface: #FFFFFF;
+    --surface-2: #F3F4F0;
+    --ink: #171A18;
+    --ink-2: #4C534E;
+    --ink-3: #737A75;
+    --rule: #D2D5CE;
+    --rule-2: #B7BCB4;
+    --accent: #A85E06;
+    --accent-2: #8A4D05;
+    --signal: #14655F;
+    --alert: #9B3226;
+
+    --f-disp: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+    --f-body: "Barlow", -apple-system, "Segoe UI", Helvetica, sans-serif;
+    --f-mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #141614;
+      --surface: #1D211E;
+      --surface-2: #191D1A;
+      --ink: #E7EAE5;
+      --ink-2: #A3AAA4;
+      --ink-3: #808781;
+      --rule: #2E3430;
+      --rule-2: #414944;
+      --accent: #E09A3E;
+      --accent-2: #EFAF5B;
+      --signal: #55A9A0;
+      --alert: #D2786A;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #141614;
+    --surface: #1D211E;
+    --surface-2: #191D1A;
+    --ink: #E7EAE5;
+    --ink-2: #A3AAA4;
+    --ink-3: #808781;
+    --rule: #2E3430;
+    --rule-2: #414944;
+    --accent: #E09A3E;
+    --accent-2: #EFAF5B;
+    --signal: #55A9A0;
+    --alert: #D2786A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0 22px 100px;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16.5px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell { max-width: 1180px; margin: 0 auto; }
+
+  /* ============ masthead ============ */
+  .hazard {
+    height: 6px;
+    background: repeating-linear-gradient(115deg, var(--accent) 0 14px, transparent 14px 28px);
+    opacity: 0.85;
+  }
+  .masthead { padding: 46px 0 34px; border-bottom: 2px solid var(--ink); }
+  .course {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--f-disp);
+    font-weight: 700;
+    font-size: clamp(46px, 8vw, 84px);
+    line-height: 0.96;
+    letter-spacing: -0.005em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  h1 span { color: var(--accent-2); }
+  .subtitle {
+    font-family: var(--f-disp);
+    font-weight: 500;
+    font-size: clamp(19px, 2.6vw, 26px);
+    letter-spacing: 0.01em;
+    color: var(--ink-2);
+    margin: 8px 0 0;
+    text-transform: uppercase;
+  }
+  .tagline {
+    font-size: 19px;
+    color: var(--ink);
+    margin: 22px 0 0;
+    max-width: 54ch;
+    font-weight: 500;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 30px;
+    margin-top: 26px;
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .meta b { color: var(--ink-2); font-weight: 500; }
+
+  /* ============ layout ============ */
+  .cols { display: block; }
+  @media (min-width: 1020px) {
+    .cols { display: grid; grid-template-columns: 214px 1fr; gap: 56px; align-items: start; }
+    nav.toc { position: sticky; top: 26px; }
+  }
+
+  nav.toc { padding-top: 44px; }
+  .toc-title {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .toc a {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink-2);
+    font-family: var(--f-disp);
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .toc a:hover { color: var(--accent-2); }
+  .toc a i { font-style: normal; font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); padding-top: 2px; }
+
+  /* ============ sections ============ */
+  section { padding-top: 58px; scroll-margin-top: 20px; }
+  .sec-head { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: baseline; border-bottom: 1px solid var(--rule-2); padding-bottom: 12px; margin-bottom: 22px; }
+  .sec-num {
+    font-family: var(--f-mono);
+    font-size: 13px;
+    color: var(--accent-2);
+    letter-spacing: 0.08em;
+  }
+  h2 {
+    font-family: var(--f-disp);
+    font-weight: 700;
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.06;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h3 {
+    font-family: var(--f-disp);
+    font-weight: 600;
+    font-size: 21px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 34px 0 10px;
+  }
+  h4 {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 26px 0 8px;
+    font-weight: 500;
+  }
+  p { margin: 0 0 15px; max-width: 72ch; }
+  .prose-narrow { max-width: 68ch; }
+  strong { font-weight: 600; }
+  a { color: var(--accent-2); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .thesis {
+    font-family: var(--f-disp);
+    font-weight: 600;
+    font-size: clamp(22px, 3.2vw, 30px);
+    line-height: 1.16;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+    margin: 0 0 22px;
+    max-width: 26ch;
+    border-left: 4px solid var(--accent);
+    padding-left: 18px;
+    text-wrap: balance;
+  }
+  .thesis em { font-style: normal; color: var(--accent-2); }
+
+  ul, ol.body-list { margin: 0 0 16px; padding-left: 22px; max-width: 72ch; }
+  li { margin-bottom: 7px; }
+  li::marker { color: var(--ink-3); }
+
+  /* ============ tables ============ */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--rule); background: var(--surface); margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: var(--surface-2);
+    font-weight: 500;
+    border-bottom: 1px solid var(--rule-2);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.id { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent-2); white-space: nowrap; }
+  td.tight { white-space: nowrap; }
+  .pri { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .p-must { color: var(--alert); }
+  .p-should { color: var(--accent-2); }
+  .p-could { color: var(--ink-3); }
+  .spine { color: var(--signal); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; }
+
+  /* ============ flow ============ */
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 2px; margin: 22px 0 20px; }
+  .step { background: var(--surface); border: 1px solid var(--rule); padding: 16px 16px 18px; }
+  .step-n { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.1em; color: var(--accent-2); display: block; margin-bottom: 7px; }
+  .step-t { font-family: var(--f-disp); font-weight: 600; font-size: 19px; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 6px; }
+  .step-d { font-size: 14px; color: var(--ink-2); line-height: 1.45; margin: 0; }
+
+  /* ============ callout ============ */
+  .callout { background: var(--surface-2); border: 1px solid var(--rule-2); border-left: 4px solid var(--signal); padding: 18px 22px; margin: 0 0 18px; }
+  .callout p { margin: 0; max-width: 70ch; font-size: 15.5px; color: var(--ink-2); }
+  .callout p + p { margin-top: 10px; }
+  .callout.todo { border-left-color: var(--alert); }
+
+  /* ============ diagram ============ */
+  .diagram { background: var(--surface); border: 1px solid var(--rule); padding: 20px; overflow-x: auto; margin-bottom: 8px; }
+  .diagram svg { display: block; min-width: 700px; width: 100%; height: auto; }
+  .d-box { fill: var(--surface-2); stroke: var(--rule-2); stroke-width: 1.2; }
+  .d-box-a { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+  .d-box-s { fill: none; stroke: var(--signal); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .d-t { fill: var(--ink); font-family: "Barlow", sans-serif; font-size: 13px; font-weight: 600; }
+  .d-s { fill: var(--ink-3); font-family: "Roboto Mono", monospace; font-size: 9.5px; letter-spacing: 0.06em; }
+  .d-ln { stroke: var(--rule-2); stroke-width: 1.4; fill: none; }
+  .d-ln-a { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+  .d-ar { fill: var(--rule-2); stroke: none; }
+  .d-ar-a { fill: var(--accent); stroke: none; }
+  .cap { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); margin: 0 0 24px; letter-spacing: 0.03em; }
+
+  /* ============ footer ============ */
+  footer { margin-top: 70px; padding-top: 20px; border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; gap: 8px 28px; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+
+  @media (max-width: 620px) {
+    .sec-head { grid-template-columns: 1fr; gap: 4px; }
+    body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<div class="shell">
+
+  <header class="masthead">
+    <p class="course">DES424 · Cloud-based Application Development · Kick-Off</p>
+    <h1>Pin<span>Point</span></h1>
+    <p class="subtitle">Campus Service Request Routing — TU Rangsit &amp; Bangkadi</p>
+    <p class="tagline">Drop a pin. The system names who owns the problem.</p>
+    <div class="meta">
+      <span><b>Team</b> MAMFAM</span>
+      <span><b>Platform</b> AWS ECS</span>
+      <span><b>Kick-off</b> 08 Sep 2026</span>
+      <span><b>Final</b> 17 Nov 2026</span>
+      <span><b>Version</b> v1 draft</span>
+    </div>
+  </header>
+
+  <div class="cols">
+
+    <nav class="toc" aria-label="Contents">
+      <p class="toc-title">Contents</p>
+      <ol>
+        <li><a href="#overview"><i>01</i><span>Overview &amp; Background</span></a></li>
+        <li><a href="#problem"><i>02</i><span>Problem Statement</span></a></li>
+        <li><a href="#users"><i>03</i><span>Key Users &amp; Stakeholders</span></a></li>
+        <li><a href="#solution"><i>04</i><span>Our Solution</span></a></li>
+        <li><a href="#functional"><i>05</i><span>Functional Requirements</span></a></li>
+        <li><a href="#nonfunctional"><i>06</i><span>Non-Functional Requirements</span></a></li>
+        <li><a href="#architecture"><i>07</i><span>Architecture &amp; Cloud</span></a></li>
+        <li><a href="#stack"><i>08</i><span>Language, Frameworks &amp; Tools</span></a></li>
+        <li><a href="#limits"><i>09</i><span>Limitations &amp; Assumptions</span></a></li>
+        <li><a href="#future"><i>10</i><span>Future Scope</span></a></li>
+        <li><a href="#team"><i>11</i><span>Team &amp; Milestones</span></a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <!-- ================= 01 ================= -->
+      <section id="overview">
+        <div class="sec-head"><span class="sec-num">01</span><h2>Overview &amp; Background</h2></div>
+
+        <p>Thammasat University operates a large multi-campus estate. Rangsit Campus alone spans faculties, residence halls, sports facilities, internal roads, and shared open space, maintained by a mix of central administration, faculty-level staff, and residence offices. SIIT's Bangkadi Campus is smaller, separately administered, and roughly fifteen kilometres away — but shares many of the same students, who move between the two throughout the week.</p>
+
+        <p>Physical problems on these campuses are constant and ordinary: a pothole opening on an internal road, a tree limb down across a footpath after a storm, a streetlight out along a walking route, a blocked drain that floods during rainy season. Any student or staff member can see them. Very few know what to do about them.</p>
+
+        <p><strong>PinPoint</strong> is a cloud-based service request platform for the two campuses. A reporter photographs a problem and drops a pin; the system determines which unit is responsible for that location and that category of issue, files the request with that unit, tracks it against a response target, and requires photographic proof at the same location before the request can be closed.</p>
+
+        <p>The system is built as a containerised multi-service application deployed on Amazon ECS, and is developed through a full software engineering cycle with CASE-tool modelling, JIRA-tracked iterations, automated testing, and a measured evaluation of routing accuracy.</p>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section id="problem">
+        <div class="sec-head"><span class="sec-num">02</span><h2>Problem Statement</h2></div>
+
+        <p class="thesis">Reporting isn't the hard part. <em>Knowing who to report to</em> is.</p>
+
+        <p>The originating observation for this project is personal and unremarkable, which is precisely why it matters: on encountering a fallen tree blocking a road, or a hole opening in the road surface, the immediate question is not <em>how</em> to report it. It is <em>to whom</em>. There is no obvious answer, so in practice nothing gets reported at all.</p>
+
+        <h3>Why responsibility is genuinely unclear</h3>
+
+        <p>Campus infrastructure is not owned by one body. Responsibility is partitioned along at least three independent axes, and the reporter standing next to the problem can see none of them:</p>
+
+        <ul>
+          <li><strong>By location.</strong> Central campus grounds, an individual faculty's building envelope, a residence hall's compound, and — at campus edges — land that is not the university's at all.</li>
+          <li><strong>By category.</strong> Electrical, civil, grounds and landscaping, water and drainage, sanitation, and safety each sit with different teams, sometimes within the same building.</li>
+          <li><strong>By campus.</strong> Rangsit and Bangkadi have different administrative structures, different unit names, and different escalation paths for the same class of problem.</li>
+        </ul>
+
+        <p>The combinations produce genuinely ambiguous cases. A broken light on the walkway between two faculty buildings may belong to either faculty or to central campus maintenance. A blocked drain on an internal road may be campus responsibility or may already fall to the municipality. A power fault may need the Provincial Electricity Authority rather than anyone at the university.</p>
+
+        <h3>Consequences</h3>
+
+        <ul>
+          <li><strong>Under-reporting.</strong> The cost of finding the right contact exceeds the perceived benefit, so most problems are simply not reported by the people who see them first.</li>
+          <li><strong>Manual re-routing.</strong> Reports that are made often arrive at the wrong unit and are forwarded by hand, or die there silently.</li>
+          <li><strong>No accountability trail.</strong> Without a tracked record, there is no way to tell whether a report was acted on, how long it took, or whether the fix was real.</li>
+          <li><strong>No aggregate view.</strong> Recurring problems in the same location are invisible to administration, so nothing is fixed at the cause.</li>
+        </ul>
+
+        <h3>Related systems</h3>
+
+        <p><strong>Traffy Fondue</strong>, developed by NECTEC under NSTDA, is Thailand's national citizen problem-reporting platform. Residents submit issues through LINE with photo and GPS; AI classifies and routes them to the responsible government agency. It operates nationwide across tens of thousands of participating organisations with reports in the millions. It is a genuine solution to the municipal version of this problem, and it validates the premise of this project.</p>
+
+        <p>It does not, however, resolve responsibility <em>inside</em> an institution. A university's internal units are not government agencies in the national directory, and a report about a specific faculty's corridor light has no correct destination in that model. PinPoint addresses the intra-institutional layer and hands off outward when an issue is determined not to belong to the university — a division of responsibility, not a competitor.</p>
+
+        <p><strong>Open311</strong> is the established open standard for location-based civic issue tracking, and informs our service request data model and status lifecycle.</p>
+
+        <div class="callout todo">
+          <p><strong>To be completed before submission.</strong> Two pieces of primary evidence are being collected and will be inserted here:</p>
+          <p>① A survey of students and staff on both campuses — single question: <em>"If you saw a broken light or a pothole on campus, who would you tell?"</em> — reporting the proportion who can name a correct destination.</p>
+          <p>② Confirmation from campus administration as to whether any internal reporting channel already exists, and if so, how it is accessed and how issues are routed within it.</p>
+        </div>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section id="users">
+        <div class="sec-head"><span class="sec-num">03</span><h2>Key Users &amp; Stakeholders</h2></div>
+
+        <p>Six roles interact with the system. Only the first four are system users; the last two are stakeholders whose interests shape requirements.</p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Role</th><th>Who</th><th>What they need</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="tight"><strong>Reporter</strong></td>
+                <td>Any student or staff member on either campus</td>
+                <td>To report a problem in under a minute, one-handed, without knowing who is responsible — and to find out later whether anything happened.</td>
+              </tr>
+              <tr>
+                <td class="tight"><strong>Triage officer</strong></td>
+                <td>Campus administration staff</td>
+                <td>A queue of only the requests the routing engine could not confidently assign, with enough context to decide quickly.</td>
+              </tr>
+              <tr>
+                <td class="tight"><strong>Unit responder</strong></td>
+                <td>Maintenance, grounds, electrical, residence-hall staff</td>
+                <td>Their unit's work only, prioritised by response target, updatable from a phone in the field, with a clear definition of what closes a request.</td>
+              </tr>
+              <tr>
+                <td class="tight"><strong>Campus administrator</strong></td>
+                <td>Facilities management, campus director's office</td>
+                <td>Volume and response-time performance by unit, category, and zone; recurring problem clusters; evidence of verified completion.</td>
+              </tr>
+              <tr>
+                <td class="tight"><strong>External agency</strong></td>
+                <td>Municipality, PEA, provincial waterworks</td>
+                <td>Not a system user this semester. Receives an exported handoff record when an issue is determined to be outside university responsibility.</td>
+              </tr>
+              <tr>
+                <td class="tight"><strong>System administrator</strong></td>
+                <td>Project team; IT staff in a real deployment</td>
+                <td>Tenant configuration — zone maps, unit directories, category-to-unit responsibility rules, response targets — editable without code changes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section id="solution">
+        <div class="sec-head"><span class="sec-num">04</span><h2>Our Solution</h2></div>
+
+        <p class="thesis">The reporter supplies <em>where</em>. The system supplies <em>who</em>.</p>
+
+        <p>PinPoint inverts the current burden. Today the reporter must resolve responsibility before they can act. In PinPoint, the reporter provides only what they can actually observe — a photograph, a location, and a rough category — and the system performs the resolution.</p>
+
+        <h3>End-to-end flow</h3>
+
+        <div class="flow">
+          <div class="step"><span class="step-n">01</span><span class="step-t">Capture</span><p class="step-d">Photo, GPS, category, optional note. Works one-handed; queues locally if the signal is poor.</p></div>
+          <div class="step"><span class="step-n">02</span><span class="step-t">Resolve</span><p class="step-d">The routing engine determines the responsible unit from location and category, with a confidence score.</p></div>
+          <div class="step"><span class="step-n">03</span><span class="step-t">Route</span><p class="step-d">Confident results are filed directly with the unit. Ambiguous ones go to a human triage queue.</p></div>
+          <div class="step"><span class="step-n">04</span><span class="step-t">Act</span><p class="step-d">The unit acknowledges, assigns, and updates status from the field against a response target.</p></div>
+          <div class="step"><span class="step-n">05</span><span class="step-t">Verify</span><p class="step-d">Closure requires a completion photo taken at the same location, plus reporter confirmation.</p></div>
+          <div class="step"><span class="step-n">06</span><span class="step-t">Report</span><p class="step-d">Public map of open issues; administrative dashboard of response performance and clusters.</p></div>
+        </div>
+
+        <h3>The routing engine</h3>
+
+        <p>This is the core of the system and the component that carries the project's engineering claim. It is a deterministic, explainable resolver — not a black box — so that every assignment can be justified to the unit receiving it.</p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Stage</th><th>Method</th><th>Output</th></tr></thead>
+            <tbody>
+              <tr><td class="tight"><strong>Tenant</strong></td><td>Coordinate tested against campus boundary polygons</td><td>Rangsit, Bangkadi, or outside both</td></tr>
+              <tr><td class="tight"><strong>Zone</strong></td><td>Point-in-polygon against hand-digitised zone and building polygons in PostGIS</td><td>Zone identifier, or nearest zone with distance</td></tr>
+              <tr><td class="tight"><strong>Asset</strong></td><td>Nearest-neighbour match against known assets — road segments, lamp posts, drains</td><td>Asset reference and its custodian, where one exists</td></tr>
+              <tr><td class="tight"><strong>Unit</strong></td><td>Category × zone responsibility matrix, tenant-configurable</td><td>Responsible unit and response-target class</td></tr>
+              <tr><td class="tight"><strong>Confidence</strong></td><td>Scored on boundary proximity, category specificity, and matrix ambiguity</td><td>Auto-route, or defer to human triage with a stated reason</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Deferring is a feature, not a failure. A system that confidently misroutes is worse than one that says <em>"this is within twelve metres of a boundary between two units — a human should decide."</em> Both behaviours are measured separately in the evaluation.</p>
+
+        <h3>Multi-tenancy</h3>
+
+        <p>Rangsit and Bangkadi are modelled as two tenants of one platform. Each has its own zone map, unit directory, category-to-unit matrix, and response targets; data is tenant-scoped at the query layer, and a cross-campus role exists for university-level reporting. This is not manufactured complexity — the two campuses genuinely differ, and the alternative would be two deployments of the same code with divergent configuration.</p>
+
+        <h3>Verified closure</h3>
+
+        <p>A request cannot be closed by assertion. Closing requires a completion photograph whose embedded location falls within a configured radius of the original report, after which the original reporter is notified and given a window to confirm or dispute. Unconfirmed closures are flagged in the administrative dashboard rather than silently accepted. This directly addresses the weakest link in any request-tracking system: the gap between "marked resolved" and "actually fixed".</p>
+
+        <h3>External escalation</h3>
+
+        <p>When the engine determines an issue falls outside university responsibility, it produces a structured handoff record — location, category, photograph, timestamp — for the appropriate external body, and marks the request as escalated rather than resolved. Automated submission to national platforms is explicitly out of scope this semester and appears in Future Scope.</p>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section id="functional">
+        <div class="sec-head"><span class="sec-num">05</span><h2>Functional Requirements</h2></div>
+
+        <p>Priorities follow MoSCoW. Requirements marked <span class="spine">SPINE</span> form the single end-to-end path built to production quality first; everything else is added only once that path works end to end.</p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Requirement</th><th>Priority</th></tr></thead>
+            <tbody>
+              <tr><td class="id">FR-01</td><td>A reporter can submit a request with a photograph, a geographic location, and a category. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-02</td><td>Location is captured automatically from the device, and can be corrected by dragging a pin on a map.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-03</td><td>A submission made without connectivity is queued on the device and sent when the connection returns.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-04</td><td>The system determines the responsible unit from location and category, and records the reasoning. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-05</td><td>Requests below a confidence threshold are placed in a triage queue instead of being auto-assigned. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-06</td><td>A triage officer can view, re-categorise, and manually assign any request in the queue.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-07</td><td>A responder sees only requests assigned to their unit and tenant. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-08</td><td>A responder can acknowledge, assign to an individual, and change status from a mobile device. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-09</td><td>Each request carries a response target derived from its category and severity.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-10</td><td>Requests exceeding their response target are flagged and escalated to the unit supervisor.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-11</td><td>Closing a request requires a completion photograph taken within a configured radius of the report location. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-12</td><td>The original reporter is notified on closure and may confirm or dispute within a defined window.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-13</td><td>A disputed closure reopens the request and returns it to the assigned unit.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-14</td><td>Reporters can track the status and history of their own submissions. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-15</td><td>A public map shows open requests by category and status, with personal data excluded.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-16</td><td>Duplicate reports of the same problem are detected by proximity, category, and time window, and linked.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-17</td><td>Issues determined to be outside university responsibility produce a structured external handoff record.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-18</td><td>An administrator can view volume, median response time, and target-breach rate by unit, category, and zone.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-19</td><td>The dashboard identifies recurring problem clusters by location over a selectable period.</td><td class="pri p-could">Could</td></tr>
+              <tr><td class="id">FR-20</td><td>A system administrator can edit zone maps, unit directories, the responsibility matrix, and response targets without redeployment.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-21</td><td>All data access is scoped to the user's tenant, with an explicit cross-campus role for university-level reporting. <span class="spine">SPINE</span></td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-22</td><td>Uploaded photographs are processed to obscure faces and vehicle registration plates before publication.</td><td class="pri p-should">Should</td></tr>
+              <tr><td class="id">FR-23</td><td>Every status transition is recorded with actor, timestamp, and reason in an append-only history.</td><td class="pri p-must">Must</td></tr>
+              <tr><td class="id">FR-24</td><td>Reporters may submit anonymously, forgoing status notifications.</td><td class="pri p-could">Could</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section id="nonfunctional">
+        <div class="sec-head"><span class="sec-num">06</span><h2>Non-Functional Requirements</h2></div>
+
+        <p>Targets are stated as measurable acceptance criteria wherever possible, and are verified in the testing phase rather than asserted.</p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Requirement &amp; target</th></tr></thead>
+            <tbody>
+              <tr><td class="id">NFR-01</td><td class="tight">Performance</td><td>95th-percentile API response under 400 ms at 100 concurrent users, excluding image upload.</td></tr>
+              <tr><td class="id">NFR-02</td><td class="tight">Performance</td><td>Routing resolution completes within 1 s for 95% of requests.</td></tr>
+              <tr><td class="id">NFR-03</td><td class="tight">Performance</td><td>Image processing completes within 30 s of submission for 95% of uploads under normal load.</td></tr>
+              <tr><td class="id">NFR-04</td><td class="tight">Accuracy</td><td>Routing accuracy of at least 85% against a hand-labelled test set of 100 real campus locations, with the deferral rate reported separately.</td></tr>
+              <tr><td class="id">NFR-05</td><td class="tight">Scalability</td><td>API and worker services scale horizontally on ECS by CPU utilisation and queue depth, without manual intervention.</td></tr>
+              <tr><td class="id">NFR-06</td><td class="tight">Availability</td><td>Two or more tasks per service across availability zones; no single task is a point of failure.</td></tr>
+              <tr><td class="id">NFR-07</td><td class="tight">Reliability</td><td>Failed background jobs retry with backoff and land in a dead-letter queue after a bounded number of attempts; no submission is lost.</td></tr>
+              <tr><td class="id">NFR-08</td><td class="tight">Security</td><td>Authentication via university-issued identity; role-based authorisation enforced server-side on every request.</td></tr>
+              <tr><td class="id">NFR-09</td><td class="tight">Security</td><td>Tenant isolation enforced at the data-access layer; a cross-tenant read must be impossible through the API.</td></tr>
+              <tr><td class="id">NFR-10</td><td class="tight">Security</td><td>Media served only through time-limited signed URLs; no publicly listable storage.</td></tr>
+              <tr><td class="id">NFR-11</td><td class="tight">Privacy</td><td>Personal data handled in accordance with Thailand's PDPA: stated purpose, minimum retention, and reporter identity withheld from public views.</td></tr>
+              <tr><td class="id">NFR-12</td><td class="tight">Usability</td><td>A report can be submitted in under 60 s by a first-time user, measured in usability testing with at least five participants.</td></tr>
+              <tr><td class="id">NFR-13</td><td class="tight">Compatibility</td><td>Runs as a progressive web app in current mobile browsers; no installation required.</td></tr>
+              <tr><td class="id">NFR-14</td><td class="tight">Observability</td><td>Structured logs, service metrics, and queue-depth alarms available in a single dashboard.</td></tr>
+              <tr><td class="id">NFR-15</td><td class="tight">Maintainability</td><td>Automated tests run on every pull request; the main branch is always deployable.</td></tr>
+              <tr><td class="id">NFR-16</td><td class="tight">Portability</td><td>Every service runs in a container and can be brought up locally with a single command.</td></tr>
+              <tr><td class="id">NFR-17</td><td class="tight">Configurability</td><td>Routing rules, response targets, and unit directories are data, not code.</td></tr>
+              <tr><td class="id">NFR-18</td><td class="tight">Localisation</td><td>Interface available in Thai and English; category names configurable per tenant.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section id="architecture">
+        <div class="sec-head"><span class="sec-num">07</span><h2>Architecture &amp; Cloud Components</h2></div>
+
+        <p class="thesis">Three services, one queue, <em>one thing that is genuinely slow</em>.</p>
+
+        <p>The architecture is deliberately small. Six developers is not a reason to build six microservices; it is a reason to split features across a small number of well-bounded services. Work that cannot complete inside a request — image processing, routing resolution, response-target sweeps — runs in separate ECS services consuming a queue, which is what makes the deployment a cloud architecture rather than a container with a web app inside it.</p>
+
+        <div class="diagram">
+          <svg viewBox="0 0 880 400" role="img" aria-label="Architecture diagram: progressive web app to load balancer to API service, which writes to the database and publishes to a queue consumed by routing and media workers; a scheduler triggers response-target sweeps.">
+            <rect class="d-box-a" x="12" y="150" width="128" height="62" rx="2"></rect>
+            <text class="d-t" x="30" y="176">Reporter PWA</text>
+            <text class="d-s" x="30" y="194">REACT · MAPLIBRE</text>
+
+            <path class="d-ln-a" d="M140 181 H 196"></path>
+            <path class="d-ar-a" d="M188 175 L 198 181 L 188 187 Z"></path>
+
+            <rect class="d-box" x="198" y="150" width="96" height="62" rx="2"></rect>
+            <text class="d-t" x="216" y="176">ALB</text>
+            <text class="d-s" x="216" y="194">HTTPS</text>
+
+            <path class="d-ln-a" d="M294 181 H 350"></path>
+            <path class="d-ar-a" d="M342 175 L 352 181 L 342 187 Z"></path>
+
+            <rect class="d-box-a" x="352" y="140" width="140" height="82" rx="2"></rect>
+            <text class="d-t" x="372" y="168">api service</text>
+            <text class="d-s" x="372" y="186">ECS FARGATE</text>
+            <text class="d-s" x="372" y="202">AUTOSCALED 2–6</text>
+
+            <path class="d-ln" d="M422 222 V 292"></path>
+            <path class="d-ar" d="M416 284 L 422 294 L 428 284 Z"></path>
+            <rect class="d-box" x="342" y="294" width="160" height="60" rx="2"></rect>
+            <text class="d-t" x="362" y="318">RDS PostgreSQL</text>
+            <text class="d-s" x="362" y="336">POSTGIS · MULTI-AZ</text>
+
+            <path class="d-ln" d="M492 181 H 556"></path>
+            <path class="d-ar" d="M548 175 L 558 181 L 548 187 Z"></path>
+
+            <rect class="d-box-s" x="558" y="150" width="96" height="62" rx="2"></rect>
+            <text class="d-t" x="576" y="176">SQS</text>
+            <text class="d-s" x="576" y="194">+ DLQ</text>
+
+            <path class="d-ln" d="M654 170 H 700 V 96"></path>
+            <path class="d-ar" d="M694 104 L 700 94 L 706 104 Z"></path>
+            <path class="d-ln" d="M654 192 H 700 V 262"></path>
+            <path class="d-ar" d="M694 254 L 700 264 L 706 254 Z"></path>
+
+            <rect class="d-box-a" x="700" y="36" width="164" height="60" rx="2"></rect>
+            <text class="d-t" x="718" y="60">routing worker</text>
+            <text class="d-s" x="718" y="78">POSTGIS RESOLUTION</text>
+
+            <rect class="d-box-a" x="700" y="264" width="164" height="60" rx="2"></rect>
+            <text class="d-t" x="718" y="288">media worker</text>
+            <text class="d-s" x="718" y="306">RESIZE · BLUR · EXIF</text>
+
+            <rect class="d-box" x="12" y="36" width="164" height="60" rx="2"></rect>
+            <text class="d-t" x="30" y="60">EventBridge</text>
+            <text class="d-s" x="30" y="78">SCHEDULED SWEEP</text>
+
+            <path class="d-ln" d="M176 66 H 264 V 144"></path>
+            <path class="d-ar" d="M258 136 L 264 146 L 270 136 Z"></path>
+            <rect class="d-box" x="196" y="256" width="100" height="60" rx="2"></rect>
+            <text class="d-t" x="214" y="280">S3</text>
+            <text class="d-s" x="214" y="298">MEDIA</text>
+            <path class="d-ln" d="M352 200 H 300 V 276"></path>
+            <path class="d-ar" d="M294 268 L 300 278 L 306 268 Z"></path>
+          </svg>
+        </div>
+        <p class="cap">Fig. 1 — Service topology. Solid amber outlines are ECS services; the dashed outline is the decoupling boundary.</p>
+
+        <h3>ECS services</h3>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Service</th><th>Responsibility</th><th>Scaling signal</th></tr></thead>
+            <tbody>
+              <tr><td class="tight"><strong>api</strong></td><td>Request handling, authentication, authorisation, tenant scoping, read models for dashboards</td><td>CPU utilisation and request count</td></tr>
+              <tr><td class="tight"><strong>routing-worker</strong></td><td>Geospatial resolution, confidence scoring, unit assignment, duplicate linking</td><td>Queue depth</td></tr>
+              <tr><td class="tight"><strong>media-worker</strong></td><td>EXIF extraction, resizing, face and plate obscuring, thumbnail generation</td><td>Queue depth</td></tr>
+              <tr><td class="tight"><strong>scheduler</strong></td><td>Response-target sweeps, escalation, unconfirmed-closure flagging, digest notifications</td><td>Scheduled task; single instance</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>AWS components</h3>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Component</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td class="tight"><strong>ECS on Fargate</strong></td><td>Container orchestration for all four services; task definitions, service autoscaling, rolling deployment</td></tr>
+              <tr><td class="tight"><strong>ECR</strong></td><td>Container image registry; images built and pushed by CI</td></tr>
+              <tr><td class="tight"><strong>Application Load Balancer</strong></td><td>TLS termination, health checks, routing to the api service</td></tr>
+              <tr><td class="tight"><strong>RDS for PostgreSQL + PostGIS</strong></td><td>Requests, zones, assets, units, responsibility matrix; spatial indexes and point-in-polygon queries</td></tr>
+              <tr><td class="tight"><strong>Amazon S3</strong></td><td>Original and processed media; served via time-limited signed URLs</td></tr>
+              <tr><td class="tight"><strong>Amazon SQS</strong></td><td>Decoupling of submission from processing; dead-letter queue for poison messages</td></tr>
+              <tr><td class="tight"><strong>Amazon EventBridge</strong></td><td>Scheduled triggering of response-target sweeps and digests</td></tr>
+              <tr><td class="tight"><strong>ElastiCache for Redis</strong></td><td>Session and read-model caching; duplicate-detection windows</td></tr>
+              <tr><td class="tight"><strong>Amazon Cognito</strong></td><td>Identity and token issuance; role and tenant claims</td></tr>
+              <tr><td class="tight"><strong>CloudWatch</strong></td><td>Logs, metrics, autoscaling signals, queue-depth alarms, dashboards</td></tr>
+              <tr><td class="tight"><strong>Secrets Manager</strong></td><td>Database credentials and API keys; no secrets in images or repository</td></tr>
+              <tr><td class="tight"><strong>CloudFront</strong></td><td>Static asset and map tile delivery for the web client</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <p><strong>Account constraint to confirm in week one.</strong> If the team is issued an AWS Academy Learner Lab rather than a standard account, IAM roles, available services, and session lifetime are restricted, and resources may be reclaimed between sessions. Cognito, ElastiCache, and EventBridge availability must be verified before the design is fixed; substitutes are noted in the risk register.</p>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section id="stack">
+        <div class="sec-head"><span class="sec-num">08</span><h2>Language, Frameworks &amp; Tools</h2></div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>Choice</th><th>Rationale</th></tr></thead>
+            <tbody>
+              <tr><td class="tight">Backend language</td><td><strong>Python 3.12</strong></td><td>Strongest geospatial ecosystem, which is where this project's difficulty lives</td></tr>
+              <tr><td class="tight">API framework</td><td>FastAPI</td><td>Typed request models and generated OpenAPI documentation, useful as design evidence</td></tr>
+              <tr><td class="tight">Data access</td><td>SQLAlchemy + GeoAlchemy2</td><td>Spatial types and queries expressed directly in the ORM layer</td></tr>
+              <tr><td class="tight">Geometry</td><td>Shapely, PostGIS</td><td>Point-in-polygon, nearest-neighbour, distance-to-boundary operations</td></tr>
+              <tr><td class="tight">Workers</td><td>Python + boto3</td><td>Shared domain code between API and workers; no second language to maintain</td></tr>
+              <tr><td class="tight">Image processing</td><td>Pillow, OpenCV</td><td>Resizing, EXIF handling, face and plate obscuring</td></tr>
+              <tr><td class="tight">Frontend</td><td>React + TypeScript + Vite</td><td>Progressive web app; no installation barrier for reporters</td></tr>
+              <tr><td class="tight">Mapping</td><td>MapLibre GL JS + OpenStreetMap tiles</td><td>Open source, no vendor key, no per-request cost</td></tr>
+              <tr><td class="tight">Database</td><td>PostgreSQL 16 + PostGIS</td><td>Relational integrity and spatial indexing in one engine</td></tr>
+              <tr><td class="tight">Containers</td><td>Docker, Docker Compose</td><td>Identical images locally and on ECS; single-command local bring-up</td></tr>
+              <tr><td class="tight">Infrastructure as code</td><td>Terraform</td><td>Reproducible environments; infrastructure reviewable in the repository</td></tr>
+              <tr><td class="tight">CI/CD</td><td>GitHub Actions → ECR → ECS</td><td>Tests, image build, and deployment on merge to main</td></tr>
+              <tr><td class="tight"><strong>CASE tool</strong></td><td>StarUML / draw.io</td><td>Use-case, class, sequence, and deployment diagrams; ER model — required coursework artefacts</td></tr>
+              <tr><td class="tight">Project management</td><td>JIRA</td><td>Epics, sprints, and issues linked to commits and pull requests</td></tr>
+              <tr><td class="tight">Version control</td><td>GitHub</td><td>Trunk-based with pull requests; protected main branch</td></tr>
+              <tr><td class="tight">Testing</td><td>pytest, Playwright, k6</td><td>Unit and integration, end-to-end browser flows, and load testing respectively</td></tr>
+              <tr><td class="tight">Zone digitisation</td><td>QGIS / geojson.io</td><td>Tracing campus zone and building polygons into GeoJSON for import into PostGIS</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <p><strong>Open decision.</strong> The backend language is a proposal, not a commitment. If the team is collectively stronger in TypeScript, NestJS with Prisma and a PostGIS extension is a defensible alternative — the geospatial libraries are weaker but adequate at campus scale. Decide by team capability in week one and record the rationale; do not change it after the first sprint.</p>
+        </div>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section id="limits">
+        <div class="sec-head"><span class="sec-num">09</span><h2>Limitations &amp; Assumptions</h2></div>
+
+        <p class="prose-narrow">Stated plainly, because a project that is honest about its boundaries is easier to evaluate than one that implies more than it delivers.</p>
+
+        <h4>Limitations</h4>
+        <ul>
+          <li><strong>No integration with university systems.</strong> The platform does not connect to any real Thammasat or SIIT administrative, ticketing, or identity system. Unit accounts and responder accounts are seeded and operated by the project team.</li>
+          <li><strong>Simulated responders.</strong> No actual maintenance staff use the system. Field responses in demonstrations are performed by team members acting in role.</li>
+          <li><strong>Hand-digitised geography.</strong> Zone and building polygons are traced from public satellite imagery, not obtained from an authoritative campus survey. Boundary precision is approximate, and the confidence model is designed around that fact.</li>
+          <li><strong>Approximated responsibility matrix.</strong> The category-to-unit mapping is compiled from publicly available organisational information and reasonable inference, not from an official delegation of duties.</li>
+          <li><strong>Limited evaluation scale.</strong> Routing accuracy is measured against roughly 100 hand-labelled locations. Load testing is synthetic, not derived from observed production traffic.</li>
+          <li><strong>No external submission.</strong> Issues outside university responsibility produce a handoff record only; nothing is submitted to any external agency or national platform.</li>
+          <li><strong>Photograph coverage.</strong> Test imagery is collected by the team on both campuses; the system is not opened to general use during the project.</li>
+        </ul>
+
+        <h4>Assumptions</h4>
+        <ul>
+          <li>Reporters carry a smartphone with location services and a browser; no application installation is required or assumed.</li>
+          <li>Device-reported location is accurate to within roughly ten metres outdoors, and materially worse indoors — the confidence model must account for both.</li>
+          <li>Both campuses have adequate mobile data coverage in most outdoor areas, with offline queuing covering the remainder.</li>
+          <li>A responsible unit exists for every in-scope category on each campus, even where the current process for reaching it is unclear.</li>
+          <li>The AWS account available to the team permits the services listed in Section 07; substitutions are identified in the risk register if it does not.</li>
+        </ul>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section id="future">
+        <div class="sec-head"><span class="sec-num">10</span><h2>Future Scope</h2></div>
+
+        <p class="thesis">Routing is the wedge. <em>An asset register</em> is the platform.</p>
+
+        <p>Everything below is explicitly outside this semester's scope and is recorded to show the intended direction, not to imply partial delivery.</p>
+
+        <ul>
+          <li><strong>External platform integration.</strong> Automated submission of escalated issues to Traffy Fondue or an Open311-compatible endpoint, closing the loop between institutional and municipal responsibility.</li>
+          <li><strong>LINE as an entry point.</strong> Reporting through the channel Thai users already have open, rather than a web application they must navigate to.</li>
+          <li><strong>Additional campuses.</strong> Tha Prachan, Lampang, and Pattaya as further tenants — the multi-tenant model is designed for this and adding a campus should require configuration only.</li>
+          <li><strong>Asset register.</strong> Promoting each lamp, drain, and road segment to a first-class record with its own maintenance history, turning a stream of reports into an infrastructure condition dataset.</li>
+          <li><strong>Predictive maintenance.</strong> Using recurrence clusters to identify assets that should be replaced rather than repeatedly repaired.</li>
+          <li><strong>Assisted categorisation.</strong> Image classification to suggest a category at capture time, reducing reporter effort and improving routing input quality.</li>
+          <li><strong>Public accountability view.</strong> Published response-time performance by unit, on the argument that visibility is what makes a request system work.</li>
+        </ul>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section id="team">
+        <div class="sec-head"><span class="sec-num">11</span><h2>Team &amp; Milestones</h2></div>
+
+        <h3>Work split</h3>
+
+        <p>Six lanes, each with a clear owner and a clear deliverable. Every member owns code, tests, and documentation for their lane.</p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Lane</th><th>Scope</th><th>Owner</th></tr></thead>
+            <tbody>
+              <tr><td class="tight"><strong>Reporter client</strong></td><td>Capture flow, map pin correction, offline queue, submission tracking</td><td>TBD</td></tr>
+              <tr><td class="tight"><strong>Routing engine</strong></td><td>Zone digitisation, PostGIS pipeline, resolution, confidence scoring, accuracy evaluation</td><td>TBD</td></tr>
+              <tr><td class="tight"><strong>Triage &amp; responder</strong></td><td>Triage queue, unit console, assignment, status transitions, response targets</td><td>TBD</td></tr>
+              <tr><td class="tight"><strong>Verification &amp; media</strong></td><td>Media worker, closure verification, reporter confirmation, dispute handling</td><td>TBD</td></tr>
+              <tr><td class="tight"><strong>Public map &amp; analytics</strong></td><td>Public view, administrative dashboard, clustering, reporting</td><td>TBD</td></tr>
+              <tr><td class="tight"><strong>Platform</strong></td><td>Terraform, ECS, CI/CD, observability, load and security testing</td><td>TBD</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Milestones</h3>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Milestone</th></tr></thead>
+            <tbody>
+              <tr><td class="id tight">08 SEP</td><td>Kick-off document and presentation. AWS account type confirmed; stack decision recorded; JIRA project and GitHub repository created.</td></tr>
+              <tr><td class="id tight">SPRINT 1</td><td>Zone polygons digitised for both campuses; PostGIS loaded; routing engine resolving a coordinate to a unit; CI pipeline deploying to ECS.</td></tr>
+              <tr><td class="id tight">SPRINT 2</td><td>The spine works end to end: submit → route → assign → verified close → track. Deployed and demonstrable.</td></tr>
+              <tr><td class="id tight">SPRINT 3</td><td>Triage queue, response targets and escalation, media worker, public map. Test set of 100 labelled locations collected.</td></tr>
+              <tr><td class="id tight">SPRINT 4</td><td>Administrative dashboard, duplicate linking, external handoff, localisation. Routing accuracy measured; load test executed.</td></tr>
+              <tr><td class="id tight">17 NOV</td><td>Final report, detailed design documents, deployed system, GitHub repository with instructions, JIRA history, evaluation results, and presentation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <span>PinPoint · Kick-Off Document</span>
+        <span>DES424 Cloud-based Application Development</span>
+        <span>SIIT, Thammasat University</span>
+        <span>v1 draft</span>
+      </footer>
+
+    </main>
+  </div>
+</div>
+</body>
+</html>
